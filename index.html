@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2f235a" />
+  <title>Pride Breakfast Quiz</title>
+  <style>
+    :root {
+      --bg: #fbf8f3;
+      --card: #ffffff;
+      --ink: #191525;
+      --muted: #5c566e;
+      --primary: #2f235a;
+      --primary-strong: #211641;
+      --accent: #d8447a;
+      --success: #0f6b4f;
+      --danger: #9e253b;
+      --focus: #ffbf47;
+      --border: #d8d2e4;
+      --shadow: 0 18px 45px rgba(32, 20, 65, 0.14);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      background:
+        radial-gradient(circle at top left, rgba(216, 68, 122, 0.22), transparent 34rem),
+        radial-gradient(circle at bottom right, rgba(47, 35, 90, 0.18), transparent 28rem),
+        var(--bg);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hero {
+      padding: 28px 0 18px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--primary);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 12px;
+      color: var(--primary-strong);
+      font-size: clamp(2rem, 8vw, 4.5rem);
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+    }
+
+    h2 {
+      color: var(--primary-strong);
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .lede {
+      max-width: 58ch;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 5vw, 36px);
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin: 22px 0;
+      text-align: left;
+    }
+
+    label {
+      color: var(--primary-strong);
+      font-weight: 800;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.05rem;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 18px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 850;
+      text-decoration: none;
+      transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+
+    .button:hover {
+      background: var(--primary-strong);
+      transform: translateY(-1px);
+    }
+
+    .button.secondary {
+      border: 2px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .button.secondary:hover {
+      background: rgba(47, 35, 90, 0.08);
+    }
+
+    .quiz-meta {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .progress {
+      height: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #eee8f4;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7b2cbf, #d8447a, #f59e0b);
+      transition: width 250ms ease;
+    }
+
+    .question {
+      margin-bottom: 18px;
+      font-size: clamp(1.35rem, 5.5vw, 2rem);
+      line-height: 1.16;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .answer {
+      min-height: 60px;
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      font-weight: 750;
+    }
+
+    .answer:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: rgba(47, 35, 90, 0.06);
+    }
+
+    .answer:disabled {
+      cursor: default;
+    }
+
+    .answer.correct {
+      border-color: var(--success);
+      background: rgba(15, 107, 79, 0.1);
+    }
+
+    .answer.incorrect {
+      border-color: var(--danger);
+      background: rgba(158, 37, 59, 0.1);
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      border-radius: 18px;
+      padding: 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--primary-strong);
+      font-size: 1.05rem;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: rgba(216, 68, 122, 0.12);
+      color: var(--primary-strong);
+      font-weight: 850;
+    }
+
+    .result-score {
+      margin: 10px 0 16px;
+      color: var(--primary-strong);
+      font-size: clamp(3rem, 18vw, 6rem);
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: -0.06em;
+    }
+
+    .result-text {
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .toast {
+      min-height: 28px;
+      margin-top: 12px;
+      color: var(--success);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    footer {
+      margin: 28px 0 10px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    @media (min-width: 620px) {
+      .actions.two {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="badge" aria-label="Workplace Pride breakfast quiz">Pride Breakfast Quiz</div>
+      <h1 id="page-title">Start the day with inclusion.</h1>
+      <p class="lede">A friendly 12-question quiz for learning, reflection and conversation. No login, no leaderboard, just your local score.</p>
+    </section>
+
+    <section id="start-screen" class="screen active card" aria-labelledby="start-title">
+      <h2 id="start-title">Welcome</h2>
+      <p>Choose a nickname for your device, then answer one question at a time. You will get immediate feedback and a short explanation after each answer.</p>
+      <form id="start-form">
+        <div class="field">
+          <label for="nickname">Nickname</label>
+          <input id="nickname" name="nickname" type="text" autocomplete="nickname" maxlength="24" placeholder="e.g. Alex" required />
+          <span class="hint">This stays in your browser and is not sent anywhere.</span>
+        </div>
+        <button class="button" type="submit">Start quiz</button>
+      </form>
+    </section>
+
+    <section id="quiz-screen" class="screen card" aria-labelledby="question-text">
+      <div class="quiz-meta">
+        <div class="progress-row">
+          <span id="progress-label">Question 1 of 12</span>
+          <span id="score-label" class="score-pill">Score: 0</span>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      </div>
+
+      <h2 id="question-text" class="question"></h2>
+      <p id="question-context" class="hint"></p>
+      <ul id="answers" class="answers"></ul>
+
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button id="next-button" class="button" type="button" disabled>Next question</button>
+      </div>
+    </section>
+
+    <section id="result-screen" class="screen card" aria-labelledby="result-title">
+      <h2 id="result-title">Your score</h2>
+      <p id="result-greeting" class="hint"></p>
+      <div id="result-score" class="result-score" aria-live="polite"></div>
+      <p id="result-message" class="result-text"></p>
+      <div class="actions two">
+        <button id="copy-button" class="button" type="button">Copy my score</button>
+        <button id="restart-button" class="button secondary" type="button">Play again</button>
+      </div>
+      <div id="copy-toast" class="toast" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      Built for a warm, respectful workplace Pride breakfast. Keep the conversation going with care and curiosity.
+    </footer>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "What does LGBTQ+ stand for?",
+        context: "Acronyms can vary by community and context.",
+        options: [
+          "Lesbian, Gay, Bisexual, Transgender, Queer or Questioning, and more",
+          "Legal, Global, Biographical, Traditional, Quality, and more",
+          "Lesbian, Gay, British, Transnational, Qualified, and more",
+          "Local, General, Balanced, Trusted, Quiet, and more"
+        ],
+        answer: 0,
+        explanation: "LGBTQ+ is an umbrella acronym. The plus sign recognises other identities and experiences, including intersex, asexual, pansexual and non-binary people."
+      },
+      {
+        question: "What is the most inclusive way to respond when someone shares their pronouns?",
+        context: "Pronouns are part of respectful everyday communication.",
+        options: [
+          "Debate whether the pronouns sound familiar",
+          "Thank them, use those pronouns, and correct yourself briefly if you make a mistake",
+          "Avoid using any name or pronouns for them forever",
+          "Ask them to explain their full personal history"
+        ],
+        answer: 1,
+        explanation: "A simple thank you and consistent use is usually best. If you slip up, correct yourself briefly and move on without making the moment about you."
+      },
+      {
+        question: "What does being an ally usually involve?",
+        context: "Allyship is practical, not just symbolic.",
+        options: [
+          "Listening, learning, speaking up appropriately, and sharing responsibility for inclusion",
+          "Speaking on behalf of every LGBTQ+ person",
+          "Only attending Pride events",
+          "Avoiding the topic at work entirely"
+        ],
+        answer: 0,
+        explanation: "Allyship means ongoing action: listening, learning, challenging exclusion, and supporting fair systems without taking the spotlight."
+      },
+      {
+        question: "Which phrase is generally more inclusive in workplace communication?",
+        context: "Small wording choices can make more people feel seen.",
+        options: [
+          "Ladies and gentlemen",
+          "Husbands and wives only",
+          "Everyone, colleagues, or team",
+          "Normal families"
+        ],
+        answer: 2,
+        explanation: "Terms like everyone, colleagues, team or guests avoid assumptions about gender, relationships and family structure."
+      },
+      {
+        question: "What is a respectful first step if you hear a joke that targets LGBTQ+ people?",
+        context: "Inclusion is shaped by everyday moments.",
+        options: [
+          "Laugh to keep things comfortable",
+          "Ignore it because jokes never matter",
+          "Pause it with a calm comment such as, ‘Let’s keep this respectful’",
+          "Publicly shame the person immediately"
+        ],
+        answer: 2,
+        explanation: "A calm interruption can reset the tone. The aim is to protect respect and learning while reducing harm."
+      },
+      {
+        question: "What is the difference between sexual orientation and gender identity?",
+        context: "These terms describe different aspects of a person’s experience.",
+        options: [
+          "They are exactly the same thing",
+          "Orientation is about who someone is attracted to; gender identity is about someone’s internal sense of gender",
+          "Gender identity only applies at work",
+          "Sexual orientation is always visible"
+        ],
+        answer: 1,
+        explanation: "Sexual orientation relates to attraction. Gender identity relates to a person’s internal sense of being a woman, man, non-binary, another gender, or no gender."
+      },
+      {
+        question: "What does ‘coming out’ mean?",
+        context: "Coming out is personal and can happen many times across life.",
+        options: [
+          "A one-time announcement everyone must make",
+          "Sharing an LGBTQ+ identity with others, when and how the person chooses",
+          "A workplace performance review",
+          "Only something celebrities do"
+        ],
+        answer: 1,
+        explanation: "Coming out is personal. People decide whether, when and how to share, depending on safety, trust and context."
+      },
+      {
+        question: "Why can visible LGBTQ+ inclusion matter in a workplace?",
+        context: "Visibility should be backed by everyday behaviour and policy.",
+        options: [
+          "It guarantees every issue is solved",
+          "It signals respect, can reduce isolation, and helps set expectations for behaviour",
+          "It is only useful during Pride month",
+          "It replaces the need for fair policies"
+        ],
+        answer: 1,
+        explanation: "Visible inclusion can help people feel safer and respected, but it works best alongside inclusive policies, leadership and everyday habits."
+      },
+      {
+        question: "What is a microaggression?",
+        context: "Impact matters, even when intent is not harmful.",
+        options: [
+          "A small or subtle comment or behaviour that can communicate bias or exclusion",
+          "A formal HR process",
+          "Any disagreement between colleagues",
+          "A type of breakfast food"
+        ],
+        answer: 0,
+        explanation: "Microaggressions are often subtle, repeated signals of exclusion. They can accumulate and affect wellbeing and belonging."
+      },
+      {
+        question: "Which is the best approach to asking personal questions about someone’s identity?",
+        context: "Curiosity should not override boundaries.",
+        options: [
+          "Ask anything, anytime, if you are curious",
+          "Check whether the question is necessary, respectful and appropriate for the relationship",
+          "Ask in a large group so others can learn too",
+          "Assume they want to educate everyone"
+        ],
+        answer: 1,
+        explanation: "Respect boundaries. Some questions are unnecessary or too personal for work. Learn from reliable resources rather than placing the burden on colleagues."
+      },
+      {
+        question: "What does an inclusive meeting practice look like?",
+        context: "Inclusion is often built into ordinary routines.",
+        options: [
+          "Only inviting the loudest voices",
+          "Using inclusive language, sharing airtime, and respecting names and pronouns",
+          "Avoiding all feedback",
+          "Assuming everyone has the same home life and availability"
+        ],
+        answer: 1,
+        explanation: "Inclusive meetings make participation easier and more respectful by reducing assumptions, sharing airtime and using people’s correct names and pronouns."
+      },
+      {
+        question: "What is a good takeaway from Pride at work?",
+        context: "Pride can be celebratory and practical.",
+        options: [
+          "Inclusion is finished after one event",
+          "Only LGBTQ+ colleagues are responsible for inclusion",
+          "Celebration matters, and everyday actions make belonging real",
+          "It should never connect to workplace culture"
+        ],
+        answer: 2,
+        explanation: "Pride is a chance to celebrate, reflect and improve. Belonging is sustained through everyday respect, fair systems and shared responsibility."
+      }
+    ];
+
+    const state = {
+      nickname: "",
+      current: 0,
+      score: 0,
+      answered: false
+    };
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const startForm = document.getElementById("start-form");
+    const nicknameInput = document.getElementById("nickname");
+    const progressLabel = document.getElementById("progress-label");
+    const scoreLabel = document.getElementById("score-label");
+    const progressBar = document.getElementById("progress-bar");
+    const questionText = document.getElementById("question-text");
+    const questionContext = document.getElementById("question-context");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-button");
+    const resultGreeting = document.getElementById("result-greeting");
+    const resultScore = document.getElementById("result-score");
+    const resultMessage = document.getElementById("result-message");
+    const copyButton = document.getElementById("copy-button");
+    const restartButton = document.getElementById("restart-button");
+    const copyToast = document.getElementById("copy-toast");
+
+    function showScreen(screen) {
+      [startScreen, quizScreen, resultScreen].forEach((el) => el.classList.remove("active"));
+      screen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuestion() {
+      const item = questions[state.current];
+      state.answered = false;
+      progressLabel.textContent = `Question ${state.current + 1} of ${questions.length}`;
+      scoreLabel.textContent = `Score: ${state.score}`;
+      progressBar.style.width = `${(state.current / questions.length) * 100}%`;
+      questionText.textContent = item.question;
+      questionContext.textContent = item.context;
+      answersEl.innerHTML = "";
+      feedbackEl.className = "feedback";
+      feedbackEl.innerHTML = "";
+      nextButton.disabled = true;
+      nextButton.textContent = state.current === questions.length - 1 ? "See my score" : "Next question";
+
+      item.options.forEach((option, index) => {
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.textContent = option;
+        button.addEventListener("click", () => selectAnswer(index));
+        li.appendChild(button);
+        answersEl.appendChild(li);
+      });
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (state.answered) return;
+      state.answered = true;
+      const item = questions[state.current];
+      const isCorrect = selectedIndex === item.answer;
+      if (isCorrect) state.score += 1;
+
+      [...answersEl.querySelectorAll("button")].forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.answer) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("incorrect");
+      });
+
+      scoreLabel.textContent = `Score: ${state.score}`;
+      feedbackEl.classList.add("show");
+      feedbackEl.innerHTML = `
+        <strong>${isCorrect ? "Correct" : "Not quite"}</strong>
+        <p>${item.explanation}</p>
+      `;
+      nextButton.disabled = false;
+      nextButton.focus();
+    }
+
+    function showResults() {
+      progressBar.style.width = "100%";
+      const percentage = Math.round((state.score / questions.length) * 100);
+      resultGreeting.textContent = `${state.nickname}, thanks for taking part.`;
+      resultScore.textContent = `${state.score}/${questions.length}`;
+
+      if (percentage >= 85) {
+        resultMessage.textContent = "Excellent work. You showed strong knowledge of LGBTQ+ inclusion and respectful workplace practice.";
+      } else if (percentage >= 60) {
+        resultMessage.textContent = "Good result. You have a solid foundation, with a few useful areas to keep learning about.";
+      } else {
+        resultMessage.textContent = "Thank you for engaging. Pride is a good moment to learn, ask thoughtful questions and build confidence.";
+      }
+
+      copyToast.textContent = "";
+      showScreen(resultScreen);
+    }
+
+    function resetQuiz() {
+      state.current = 0;
+      state.score = 0;
+      state.answered = false;
+      renderQuestion();
+      showScreen(quizScreen);
+    }
+
+    startForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nickname = nicknameInput.value.trim();
+      state.nickname = nickname || "Friend";
+      localStorage.setItem("prideQuizNickname", state.nickname);
+      resetQuiz();
+    });
+
+    nextButton.addEventListener("click", () => {
+      if (state.current < questions.length - 1) {
+        state.current += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const text = `${state.nickname} scored ${state.score}/${questions.length} on the Pride Breakfast Quiz.`;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyToast.textContent = "Score copied.";
+      } catch (_error) {
+        copyToast.textContent = "Copy unavailable. Your score: " + text;
+      }
+    });
+
+    restartButton.addEventListener("click", resetQuiz);
+
+    const savedNickname = localStorage.getItem("prideQuizNickname");
+    if (savedNickname) {
+      nicknameInput.value = savedNickname;
+    }
+  </script>
+</body>
+</html>
